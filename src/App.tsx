@@ -46,7 +46,7 @@ export default function App() {
     setMonth(entry.date.slice(0, 7));
     setDay('');
     setError('');
-    setStatus(storageBlocked ? 'Registro atualizado nesta sessão.' : 'Registro salvo no navegador.');
+    setStatus('Registro atualizado.');
   }
 
   function favorite(entry: Entry) {
@@ -89,7 +89,8 @@ export default function App() {
         <label>Anotação<textarea className="journal-body" required maxLength={15000} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} /></label>
         <button className="primary">Salvar registro</button>
       </form>
-      {(error || storageError) && <p role="alert" className="error">{error || storageError}</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      {storageError && <p role="alert" className="error">{storageError}</p>}
       {status && <p role="status">{status}</p>}
       <details>
         <summary>Exportação e backup</summary>
