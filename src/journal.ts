@@ -29,6 +29,11 @@ export function collectThemes(entries: Entry[]): string[] {
     .sort((left, right) => left.localeCompare(right, 'pt-BR'));
 }
 
+export function resolveThemeFilter(themes: string[], selected: string): string {
+  const key = normalize(selected);
+  return key ? themes.find(theme => normalize(theme) === key) ?? '' : '';
+}
+
 function isEntry(value: unknown): value is Entry {
   if (typeof value !== 'object' || value === null) return false;
   const entry = value as Record<string, unknown>;

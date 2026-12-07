@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, toMarkdown } from './journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toMarkdown } from './journal.ts';
 import type { Entry } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
@@ -20,8 +20,13 @@ export default function App() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState('');
-  const shown = filterEntries(entries, query, theme, day, favorites);
   const themes = collectThemes(entries);
+  const activeTheme = resolveThemeFilter(themes, theme);
+  const shown = filterEntries(entries, query, activeTheme, day, favorites);
+
+  useEffect(() => {
+    if (activeTheme !== theme) setTheme(activeTheme);
+  }, [activeTheme, theme]);
   const dates = monthDays(month);
   const offset = (new Date(dates[0] + 'T12:00:00').getDay() + 6) % 7;
   const markedDates = new Set(entries.map(entry => entry.date));
@@ -127,7 +132,7 @@ export default function App() {
       <section className="panel stack" id="registros" tabIndex={-1}>
         <h2>Registros</h2>
         <label>Pesquisar<input type="search" placeholder="Título, tema, passagem ou anotação" value={query} onChange={e => setQuery(e.target.value)} /></label>
-        <label>Filtrar tema<select value={theme} onChange={e => setTheme(e.target.value)}>
+        <label>Filtrar tema<select value={activeTheme} onChange={e => setTheme(e.target.value)}>
           <option value="">Todos os temas</option>{themes.map(item => <option key={item}>{item}</option>)}
         </select></label>
         <label className="check"><input type="checkbox" checked={favorites} onChange={e => setFavorites(e.target.checked)} /> Somente favoritos</label>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, toMarkdown } from '../src/journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toMarkdown } from '../src/journal.ts';
 
 const entry = { ...blankEntry('2026-11-14'), id: 'estudo-1', title: 'Oração', body: 'Crescer em comunidade.', passage: 'Atos 2', themes: ['Comunhão'], favorite: true };
 const wrap = (entries: unknown[]) => JSON.stringify({ version: 1, entries });
@@ -45,4 +45,12 @@ test('um registro local inválido pode ser detectado antes de renderizar o diár
   assert.throws(() => parseStoredEntries('{}'), /formato inválido/);
   assert.throws(() => parseStoredEntries('[{"id":"a"}]'), /formato inválido/);
   assert.throws(() => parseStoredEntries('['), SyntaxError);
+});
+
+test('o filtro acompanha a grafia do tema e deixa de filtrar se ele for removido', () => {
+  assert.equal(resolveThemeFilter(['COMUNHAO', 'Fé'], 'Comunhão'), 'COMUNHAO');
+  const current = [{ ...entry, themes: ['Gratidão'] }];
+  const active = resolveThemeFilter(collectThemes(current), 'Comunhão');
+  assert.equal(active, '');
+  assert.deepEqual(filterEntries(current, '', active), current);
 });
