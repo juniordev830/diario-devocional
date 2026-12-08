@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
+import { readBackupFile } from './backup-file.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
 import type { Entry } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
@@ -79,8 +80,7 @@ export default function App() {
     setError('');
     setStatus('');
     try {
-      if (file.size > 5_000_000) throw new Error('O arquivo excede o limite de 5 MB.');
-      const restored = parseBackup(await file.text());
+      const restored = await readBackupFile(file);
       if (read === backupRead.current) setPendingBackup(restored);
     } catch (cause) {
       if (read === backupRead.current) {
