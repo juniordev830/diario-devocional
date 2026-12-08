@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
@@ -13,6 +13,7 @@ export default function App() {
   const [draft, setDraft] = useState(() => blankEntry(today));
   const [rawThemes, setThemes] = useState('');
   const [query, setQuery] = useState('');
+  const searchField = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useState('');
   const [day, setDay] = useState('');
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -22,6 +23,7 @@ export default function App() {
   const [removing, setRemoving] = useState('');
   const themes = collectThemes(entries);
   const activeTheme = resolveThemeFilter(themes, theme);
+  const hasFilters = Boolean(query.trim() || activeTheme || day || favorites);
   const shown = filterEntries(entries, query, activeTheme, day, favorites);
 
   useEffect(() => {
@@ -30,6 +32,14 @@ export default function App() {
   const dates = monthDays(month);
   const offset = (new Date(dates[0] + 'T12:00:00').getDay() + 6) % 7;
   const markedDates = new Set(entries.map(entry => entry.date));
+
+  function clearFilters() {
+    setQuery('');
+    setTheme('');
+    setDay('');
+    setFavorites(false);
+    searchField.current?.focus();
+  }
 
   function edit(entry: Entry) {
     setDraft(entry);
@@ -131,11 +141,12 @@ export default function App() {
       </section>
       <section className="panel stack" id="registros" tabIndex={-1}>
         <h2>Registros</h2>
-        <label>Pesquisar<input type="search" placeholder="Título, tema, passagem ou anotação" value={query} onChange={e => setQuery(e.target.value)} /></label>
+        <label>Pesquisar<input ref={searchField} type="search" placeholder="Título, tema, passagem ou anotação" value={query} onChange={e => setQuery(e.target.value)} /></label>
         <label>Filtrar tema<select value={activeTheme} onChange={e => setTheme(e.target.value)}>
           <option value="">Todos os temas</option>{themes.map(item => <option key={item}>{item}</option>)}
         </select></label>
         <label className="check"><input type="checkbox" checked={favorites} onChange={e => setFavorites(e.target.checked)} /> Somente favoritos</label>
+        {hasFilters && <button type="button" onClick={clearFilters}>Limpar todos os filtros</button>}
         {!shown.length && <p className="muted">Nenhum registro para os filtros atuais.</p>}
         <ul className="list">{shown.map(entry => <li className="subtle stack" key={entry.id}>
           <div><strong>{entry.title}</strong><p className="muted">{entry.date.split('-').reverse().join('/')} {entry.passage && '· ' + entry.passage}</p></div>

@@ -23,6 +23,7 @@ npm run build
 ## Exemplo de uso
 
 Crie um registro e use o backup para transferi-lo entre navegadores.
+Em **Registros**, use **Limpar todos os filtros** para voltar à lista completa sem mudar o mês no calendário nem o rascunho aberto.
 
 ## Limitações
 
