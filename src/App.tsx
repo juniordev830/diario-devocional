@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toMarkdown } from './journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
 import type { Entry } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
@@ -21,6 +21,9 @@ export default function App() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState('');
+  const [pendingBackup, setPendingBackup] = useState<Entry[] | null>(null);
+  const backupRead = useRef(0);
+  const preview = useMemo(() => pendingBackup && previewBackup(entries, pendingBackup), [entries, pendingBackup]);
   const themes = collectThemes(entries);
   const activeTheme = resolveThemeFilter(themes, theme);
   const hasFilters = Boolean(query.trim() || activeTheme || day || favorites);
@@ -69,23 +72,35 @@ export default function App() {
     if (draft.id === entry.id) setDraft(previous => ({ ...previous, favorite: !entry.favorite }));
   }
 
-  async function restore(file: File | undefined) {
+  async function readBackup(file: File | undefined) {
     if (!file) return;
+    const read = ++backupRead.current;
+    setPendingBackup(null);
     setError('');
     setStatus('');
     try {
       if (file.size > 5_000_000) throw new Error('O arquivo excede o limite de 5 MB.');
       const restored = parseBackup(await file.text());
-      if (storageBlocked) {
-        if (!restored.length) throw new Error('Use um backup com pelo menos um registro para restaurar.');
-        if (!window.confirm('Substituir os dados locais ilegíveis por este backup?')) return;
-        restoreStorage();
-      }
-      setEntries(previous => mergeBackup(previous, restored));
-      setStatus('Backup mesclado. Registros existentes foram preservados.');
+      if (read === backupRead.current) setPendingBackup(restored);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível ler o backup.');
+      if (read === backupRead.current) {
+        setError(cause instanceof Error ? cause.message : 'Não foi possível ler o backup.');
+      }
     }
+  }
+
+  function applyBackup() {
+    if (!pendingBackup?.length || (!preview?.added.length && !storageBlocked)) return;
+    if (storageBlocked) {
+      if (!window.confirm('Substituir os dados locais ilegíveis por este backup?')) return;
+      restoreStorage();
+    }
+    setEntries(previous => mergeBackup(previous, pendingBackup));
+    setPendingBackup(null);
+    setError('');
+    setStatus(preview?.added.length
+      ? 'Registros inéditos adicionados à lista. As versões locais foram preservadas.'
+      : 'As versões locais em memória foram preservadas. Nenhum registro inédito foi adicionado.');
   }
 
   return <div className="split">
@@ -118,8 +133,17 @@ export default function App() {
           <label>Restaurar backup JSON<input type="file" accept=".json,application/json" onChange={e => {
             const file = e.target.files?.[0];
             e.target.value = '';
-            void restore(file);
+            void readBackup(file);
           }} /></label>
+          {preview && <section className="subtle stack" aria-label="Prévia do backup">
+            <p role="status">Inéditos: {preview.added.length} · Cópias idênticas: {preview.identical} · Versões divergentes: {preview.conflicts}</p>
+            {preview.conflicts > 0 && <p>As versões da lista atual serão mantidas. As versões divergentes continuam no arquivo de backup.</p>}
+            {storageBlocked && !pendingBackup?.length && <p>Use um backup com pelo menos um registro para restaurar.</p>}
+            <div className="row">
+              <button type="button" disabled={!preview.added.length && !(storageBlocked && pendingBackup?.length)} onClick={applyBackup}>Confirmar restauração</button>
+              <button type="button" onClick={() => { setPendingBackup(null); setError(''); }}>Cancelar restauração</button>
+            </div>
+          </section>}
         </div>
       </details>
     </section>
