@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toMarkdown } from '../src/journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, previewBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toMarkdown } from '../src/journal.ts';
 
 const entry = { ...blankEntry('2026-11-14'), id: 'estudo-1', title: 'Oração', body: 'Crescer em comunidade.', passage: 'Atos 2', themes: ['Comunhão'], favorite: true };
 const wrap = (entries: unknown[]) => JSON.stringify({ version: 1, entries });
@@ -53,4 +53,22 @@ test('o filtro acompanha a grafia do tema e deixa de filtrar se ele for removido
   const active = resolveThemeFilter(collectThemes(current), 'Comunhão');
   assert.equal(active, '');
   assert.deepEqual(filterEntries(current, '', active), current);
+});
+
+test('prévia separa inéditos, cópias e versões conflitantes sem alterar o diário', () => {
+  const original = { ...entry, themes: ['Comunhão', 'Fé'] };
+  const alternate = { ...original, id: 'outro' };
+  const different = { ...original, id: 'terceiro', favorite: false };
+  const newEntry = { ...original, id: 'inédito' };
+  const current = [original, alternate, different];
+  const restored = [
+    { ...original, themes: [...original.themes] },
+    { ...alternate, themes: ['Fé', 'Comunhão'] },
+    { ...different, favorite: true },
+    newEntry,
+  ];
+  assert.deepEqual(previewBackup(current, restored), { added: [newEntry], identical: 1, conflicts: 2 });
+  assert.deepEqual(current, [original, alternate, different]);
+  assert.strictEqual(mergeBackup(current, restored.slice(0, 3)), current);
+  assert.deepEqual(mergeBackup(current, restored), [...current, newEntry]);
 });

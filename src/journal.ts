@@ -72,10 +72,33 @@ export function parseBackup(source: string): Entry[] {
   return entries.map(({ id, date, title, passage, themes, body, favorite }) => ({ id, date, title, passage, themes, body, favorite }));
 }
 
-export function mergeBackup(current: Entry[], restored: Entry[]) {
+function sameEntryContent(left: Entry, right: Entry): boolean {
+  return left.date === right.date && left.title === right.title && left.passage === right.passage &&
+    left.body === right.body && left.favorite === right.favorite &&
+    left.themes.length === right.themes.length &&
+    left.themes.every((theme, index) => theme === right.themes[index]);
+}
+
+export function previewBackup(current: Entry[], restored: Entry[]) {
   const byId = new Map(current.map(entry => [entry.id, entry]));
-  for (const entry of restored) if (!byId.has(entry.id)) byId.set(entry.id, entry);
-  return [...byId.values()];
+  const added: Entry[] = [];
+  let identical = 0;
+  let conflicts = 0;
+  for (const entry of restored) {
+    const existing = byId.get(entry.id);
+    if (!existing) {
+      added.push(entry);
+      byId.set(entry.id, entry);
+    }
+    else if (sameEntryContent(existing, entry)) identical++;
+    else conflicts++;
+  }
+  return { added, identical, conflicts };
+}
+
+export function mergeBackup(current: Entry[], restored: Entry[]) {
+  const { added } = previewBackup(current, restored);
+  return added.length ? [...current, ...added] : current;
 }
 
 export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false) {
