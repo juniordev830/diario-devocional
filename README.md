@@ -23,6 +23,8 @@ npm run build
 ## Exemplo de uso
 
 Crie um registro e use o backup para transferi-lo entre navegadores.
+Em **Registros**, informe uma **Data inicial**, uma **Data final** ou ambas para revisar um período. Os limites são inclusivos e podem ser combinados com busca, tema, dia selecionado no calendário e favoritos. A exportação Markdown usa apenas os resultados exibidos; o backup JSON continua completo.
+
 Em **Registros**, use **Limpar todos os filtros** para voltar à lista completa sem mudar o mês no calendário nem o rascunho aberto.
 
 ## Limitações

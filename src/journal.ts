@@ -101,11 +101,20 @@ export function mergeBackup(current: Entry[], restored: Entry[]) {
   return added.length ? [...current, ...added] : current;
 }
 
-export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false) {
+type DatePeriod = { from?: string; to?: string };
+
+export function isValidDatePeriod({ from = '', to = '' }: DatePeriod) {
+  return (!from || isDate(from)) && (!to || isDate(to)) && (!from || !to || from <= to);
+}
+
+export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false, period: DatePeriod = {}) {
+  if (!isValidDatePeriod(period)) return [];
+  const { from = '', to = '' } = period;
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   return entries.filter(entry => {
     const text = normalize([entry.title, entry.body, entry.passage, ...entry.themes].join(' '));
     return (!day || entry.date === day) && (!favorites || entry.favorite)
+      && (!from || entry.date >= from) && (!to || entry.date <= to)
       && (!theme || entry.themes.some(item => normalize(item) === normalize(theme)))
       && tokens.every(token => text.includes(token));
   }).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'pt-BR'));

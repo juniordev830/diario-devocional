@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
 import { readBackupFile } from './backup-file.ts';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
 import type { Entry } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
@@ -16,6 +16,8 @@ export default function App() {
   const [query, setQuery] = useState('');
   const searchField = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [day, setDay] = useState('');
   const [month, setMonth] = useState(today.slice(0, 7));
   const [favorites, setFavorites] = useState(false);
@@ -27,8 +29,10 @@ export default function App() {
   const preview = useMemo(() => pendingBackup && previewBackup(entries, pendingBackup), [entries, pendingBackup]);
   const themes = collectThemes(entries);
   const activeTheme = resolveThemeFilter(themes, theme);
-  const hasFilters = Boolean(query.trim() || activeTheme || day || favorites);
-  const shown = filterEntries(entries, query, activeTheme, day, favorites);
+  const period = { from, to };
+  const periodError = !isValidDatePeriod(period);
+  const hasFilters = Boolean(query.trim() || activeTheme || day || favorites || from || to);
+  const shown = filterEntries(entries, query, activeTheme, day, favorites, period);
 
   useEffect(() => {
     if (activeTheme !== theme) setTheme(activeTheme);
@@ -42,6 +46,8 @@ export default function App() {
     setTheme('');
     setDay('');
     setFavorites(false);
+    setFrom('');
+    setTo('');
     searchField.current?.focus();
   }
 
@@ -169,9 +175,16 @@ export default function App() {
         <label>Filtrar tema<select value={activeTheme} onChange={e => setTheme(e.target.value)}>
           <option value="">Todos os temas</option>{themes.map(item => <option key={item}>{item}</option>)}
         </select></label>
+        <div className="two collapse">
+          <label>Data inicial<input type="date" value={from} onChange={e => setFrom(e.target.value)}
+            aria-invalid={periodError || undefined} aria-describedby={periodError ? 'period-error' : undefined} /></label>
+          <label>Data final<input type="date" value={to} onChange={e => setTo(e.target.value)}
+            aria-invalid={periodError || undefined} aria-describedby={periodError ? 'period-error' : undefined} /></label>
+        </div>
+        {periodError && <p id="period-error" role="alert" className="error">Informe datas válidas. A data inicial não pode ser posterior à final.</p>}
         <label className="check"><input type="checkbox" checked={favorites} onChange={e => setFavorites(e.target.checked)} /> Somente favoritos</label>
         {hasFilters && <button type="button" onClick={clearFilters}>Limpar todos os filtros</button>}
-        {!shown.length && <p className="muted">Nenhum registro para os filtros atuais.</p>}
+        {!shown.length && !periodError && <p className="muted">Nenhum registro para os filtros atuais.</p>}
         <ul className="list">{shown.map(entry => <li className="subtle stack" key={entry.id}>
           <div><strong>{entry.title}</strong><p className="muted">{entry.date.split('-').reverse().join('/')} {entry.passage && '· ' + entry.passage}</p></div>
           {entry.themes.length > 0 && <div className="tags">{entry.themes.map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>}

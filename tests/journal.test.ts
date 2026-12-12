@@ -72,3 +72,23 @@ test('prévia separa inéditos, cópias e versões conflitantes sem alterar o di
   assert.strictEqual(mergeBackup(current, restored.slice(0, 3)), current);
   assert.deepEqual(mergeBackup(current, restored), [...current, newEntry]);
 });
+
+test('filtra um período inclusivo, preservando a ordem e os demais filtros', () => {
+  const first = { ...entry, id: 'inicio', date: '2026-11-01' };
+  const last = { ...entry, id: 'fim', date: '2026-11-30' };
+  const before = { ...entry, id: 'antes', date: '2026-10-31' };
+  const after = { ...entry, id: 'depois', date: '2026-12-01' };
+  const notFavorite = { ...entry, id: 'sem-favorito', favorite: false };
+  const entries = [first, before, after, last, notFavorite];
+  const period = { from: '2026-11-01', to: '2026-11-30' };
+  assert.deepEqual(filterEntries(entries, 'oração', 'comunhão', '', true, period), [last, first]);
+  assert.deepEqual(filterEntries(entries, 'oração', '', '2026-11-30', true, period), [last]);
+});
+
+test('assegura limites independentes e não exporta resultados de um período inválido', () => {
+  const next = { ...entry, id: 'proximo', date: '2026-11-15' };
+  assert.deepEqual(filterEntries([entry, next], '', '', '', false, { from: next.date }), [next]);
+  assert.deepEqual(filterEntries([entry, next], '', '', '', false, { to: entry.date }), [entry]);
+  assert.deepEqual(filterEntries([entry, next], '', '', '', false, { from: next.date, to: entry.date }), []);
+  assert.deepEqual(filterEntries([entry, next], '', '', '', false, { from: '2026-02-31' }), []);
+});
