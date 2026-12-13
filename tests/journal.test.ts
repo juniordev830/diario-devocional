@@ -92,3 +92,17 @@ test('assegura limites independentes e não exporta resultados de um período in
   assert.deepEqual(filterEntries([entry, next], '', '', '', false, { from: next.date, to: entry.date }), []);
   assert.deepEqual(filterEntries([entry, next], '', '', '', false, { from: '2026-02-31' }), []);
 });
+
+test('ordena do mais antigo para o mais recente mantendo filtros e títulos no mesmo dia', () => {
+  const first = { ...entry, id: 'inicio', title: 'A oração', date: '2026-11-01' };
+  const sameDay = { ...first, id: 'mesmo-dia', title: 'B oração' };
+  const last = { ...entry, id: 'fim', date: '2026-11-30' };
+  const outside = { ...entry, id: 'fora', date: '2026-10-31' };
+  const entries = [last, sameDay, outside, first];
+  const period = { from: '2026-11-01', to: '2026-11-30' };
+  const olderFirst = filterEntries(entries, 'oração', 'comunhão', '', true, period, 'oldest');
+  assert.deepEqual(olderFirst, [first, sameDay, last]);
+  assert.deepEqual(filterEntries(entries, 'oração', 'comunhão', '', true, period), [last, first, sameDay]);
+  assert.deepEqual(entries, [last, sameDay, outside, first]);
+  assert.match(toMarkdown(olderFirst), /## A oração[\s\S]+## B oração[\s\S]+## Oração/);
+});

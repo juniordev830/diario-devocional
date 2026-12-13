@@ -4,7 +4,7 @@ import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
 import { readBackupFile } from './backup-file.ts';
 import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
-import type { Entry } from './journal.ts';
+import type { Entry, EntryOrder } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
 export default function App() {
@@ -14,6 +14,7 @@ export default function App() {
   const [draft, setDraft] = useState(() => blankEntry(today));
   const [rawThemes, setThemes] = useState('');
   const [query, setQuery] = useState('');
+  const [order, setOrder] = useState<EntryOrder>('newest');
   const searchField = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useState('');
   const [from, setFrom] = useState('');
@@ -32,7 +33,7 @@ export default function App() {
   const period = { from, to };
   const periodError = !isValidDatePeriod(period);
   const hasFilters = Boolean(query.trim() || activeTheme || day || favorites || from || to);
-  const shown = filterEntries(entries, query, activeTheme, day, favorites, period);
+  const shown = filterEntries(entries, query, activeTheme, day, favorites, period, order);
 
   useEffect(() => {
     if (activeTheme !== theme) setTheme(activeTheme);
@@ -183,6 +184,10 @@ export default function App() {
         </div>
         {periodError && <p id="period-error" role="alert" className="error">Informe datas válidas. A data inicial não pode ser posterior à final.</p>}
         <label className="check"><input type="checkbox" checked={favorites} onChange={e => setFavorites(e.target.checked)} /> Somente favoritos</label>
+        <label>Ordenar por data<select value={order} onChange={e => setOrder(e.target.value === 'oldest' ? 'oldest' : 'newest')}>
+          <option value="newest">Mais recentes primeiro</option>
+          <option value="oldest">Mais antigos primeiro</option>
+        </select></label>
         {hasFilters && <button type="button" onClick={clearFilters}>Limpar todos os filtros</button>}
         {!shown.length && !periodError && <p className="muted">Nenhum registro para os filtros atuais.</p>}
         <ul className="list">{shown.map(entry => <li className="subtle stack" key={entry.id}>
