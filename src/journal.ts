@@ -102,12 +102,13 @@ export function mergeBackup(current: Entry[], restored: Entry[]) {
 }
 
 type DatePeriod = { from?: string; to?: string };
+export type EntryOrder = 'newest' | 'oldest';
 
 export function isValidDatePeriod({ from = '', to = '' }: DatePeriod) {
   return (!from || isDate(from)) && (!to || isDate(to)) && (!from || !to || from <= to);
 }
 
-export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false, period: DatePeriod = {}) {
+export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false, period: DatePeriod = {}, order: EntryOrder = 'newest') {
   if (!isValidDatePeriod(period)) return [];
   const { from = '', to = '' } = period;
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
@@ -117,7 +118,8 @@ export function filterEntries(entries: Entry[], query = '', theme = '', day = ''
       && (!from || entry.date >= from) && (!to || entry.date <= to)
       && (!theme || entry.themes.some(item => normalize(item) === normalize(theme)))
       && tokens.every(token => text.includes(token));
-  }).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'pt-BR'));
+  }).sort((a, b) => (order === 'oldest' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date))
+    || a.title.localeCompare(b.title, 'pt-BR'));
 }
 
 export function toMarkdown(entries: Entry[]) {
