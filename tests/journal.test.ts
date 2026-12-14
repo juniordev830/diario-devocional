@@ -106,3 +106,11 @@ test('ordena do mais antigo para o mais recente mantendo filtros e títulos no m
   assert.deepEqual(entries, [last, sameDay, outside, first]);
   assert.match(toMarkdown(olderFirst), /## A oração[\s\S]+## B oração[\s\S]+## Oração/);
 });
+
+test('encontra registros sem referência e combina com favoritos sem alterar a lista', () => {
+  const without = { ...entry, id: 'sem', passage: '   ' };
+  const other = { ...without, id: 'outro', favorite: false };
+  const items = [entry, without, other];
+  assert.deepEqual(filterEntries(items, 'oração', '', '', true, {}, 'newest', true), [without]);
+  assert.equal(items.length, 3);
+});

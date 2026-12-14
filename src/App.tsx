@@ -22,6 +22,7 @@ export default function App() {
   const [day, setDay] = useState('');
   const [month, setMonth] = useState(today.slice(0, 7));
   const [favorites, setFavorites] = useState(false);
+  const [missingPassage, setMissingPassage] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState('');
@@ -33,8 +34,8 @@ export default function App() {
   const activeTheme = resolveThemeFilter(themes, theme);
   const period = { from, to };
   const periodError = !isValidDatePeriod(period);
-  const hasFilters = Boolean(query.trim() || activeTheme || day || favorites || from || to);
-  const shown = filterEntries(entries, query, activeTheme, day, favorites, period, order);
+  const hasFilters = Boolean(query.trim() || activeTheme || day || favorites || missingPassage || from || to);
+  const shown = filterEntries(entries, query, activeTheme, day, favorites, period, order, missingPassage);
 
   useEffect(() => {
     if (activeTheme !== theme) setTheme(activeTheme);
@@ -48,6 +49,7 @@ export default function App() {
     setTheme('');
     setDay('');
     setFavorites(false);
+    setMissingPassage(false);
     setFrom('');
     setTo('');
     searchField.current?.focus();
@@ -206,6 +208,7 @@ export default function App() {
         </div>
         {periodError && <p id="period-error" role="alert" className="error">Informe datas válidas. A data inicial não pode ser posterior à final.</p>}
         <label className="check"><input type="checkbox" checked={favorites} onChange={e => setFavorites(e.target.checked)} /> Somente favoritos</label>
+        <label className="check"><input type="checkbox" checked={missingPassage} onChange={e => setMissingPassage(e.target.checked)} /> Sem referência bíblica</label>
         <label>Ordenar por data<select value={order} onChange={e => setOrder(e.target.value === 'oldest' ? 'oldest' : 'newest')}>
           <option value="newest">Mais recentes primeiro</option>
           <option value="oldest">Mais antigos primeiro</option>

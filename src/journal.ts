@@ -108,13 +108,14 @@ export function isValidDatePeriod({ from = '', to = '' }: DatePeriod) {
   return (!from || isDate(from)) && (!to || isDate(to)) && (!from || !to || from <= to);
 }
 
-export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false, period: DatePeriod = {}, order: EntryOrder = 'newest') {
+export function filterEntries(entries: Entry[], query = '', theme = '', day = '', favorites = false, period: DatePeriod = {}, order: EntryOrder = 'newest', missingPassage = false) {
   if (!isValidDatePeriod(period)) return [];
   const { from = '', to = '' } = period;
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   return entries.filter(entry => {
     const text = normalize([entry.title, entry.body, entry.passage, ...entry.themes].join(' '));
     return (!day || entry.date === day) && (!favorites || entry.favorite)
+      && (!missingPassage || entry.passage.trim() === '')
       && (!from || entry.date >= from) && (!to || entry.date <= to)
       && (!theme || entry.themes.some(item => normalize(item) === normalize(theme)))
       && tokens.every(token => text.includes(token));
