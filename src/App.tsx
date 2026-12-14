@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
-import { readBackupFile } from './backup-file.ts';
+import { buildBackupParts, readBackupFile } from './backup-file.ts';
 import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
 import type { Entry, EntryOrder } from './journal.ts';
 import { useLocalState } from './storage.ts';
@@ -27,6 +27,7 @@ export default function App() {
   const [removing, setRemoving] = useState('');
   const [pendingBackup, setPendingBackup] = useState<Entry[] | null>(null);
   const backupRead = useRef(0);
+  const [backupParts, setBackupParts] = useState<{ snapshot: Entry[]; parts: string[] } | null>(null);
   const preview = useMemo(() => pendingBackup && previewBackup(entries, pendingBackup), [entries, pendingBackup]);
   const themes = collectThemes(entries);
   const activeTheme = resolveThemeFilter(themes, theme);
@@ -78,6 +79,18 @@ export default function App() {
   function favorite(entry: Entry) {
     setEntries(previous => previous.map(item => item.id === entry.id ? { ...item, favorite: !item.favorite } : item));
     if (draft.id === entry.id) setDraft(previous => ({ ...previous, favorite: !entry.favorite }));
+  }
+
+  function prepareBackup() {
+    setBackupParts(null);
+    setError('');
+    try {
+      const parts = buildBackupParts(entries);
+      if (parts.length === 1) download('devocional-backup.json', parts[0], 'application/json');
+      else setBackupParts({ snapshot: entries, parts });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível preparar o backup.');
+    }
   }
 
   async function readBackup(file: File | undefined) {
@@ -135,8 +148,17 @@ export default function App() {
           <p className="muted">Os arquivos baixados contêm o texto das anotações. A restauração adiciona somente registros inéditos.</p>
           <div className="row">
             <button disabled={!shown.length} onClick={() => download('devocional.md', toMarkdown(shown), 'text/markdown')}>Exportar resultados em Markdown</button>
-            <button onClick={() => download('devocional-backup.json', JSON.stringify({ version: 1, entries }, null, 2), 'application/json')}>Baixar backup</button>
+            <button onClick={prepareBackup}>Baixar backup</button>
           </div>
+          {backupParts?.snapshot === entries && <section aria-label="Partes do backup">
+            <p>Este backup excede 5 MB. Baixe todas as partes e confirme a restauração de cada arquivo separadamente. Mantenha uma cópia dos arquivos: a gravação depende do espaço disponível no navegador.</p>
+            <ul>{backupParts.parts.map((part, index) => <li key={index}>
+              <button type="button" onClick={() => download(
+                `devocional-backup-parte-${index + 1}-de-${backupParts.parts.length}.json`,
+                part, 'application/json',
+              )}>Baixar parte {index + 1} de {backupParts.parts.length}</button>
+            </li>)}</ul>
+          </section>}
           <label>Restaurar backup JSON<input type="file" accept=".json,application/json" onChange={e => {
             const file = e.target.files?.[0];
             e.target.value = '';
