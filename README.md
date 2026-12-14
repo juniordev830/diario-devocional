@@ -27,6 +27,8 @@ Em **Registros**, informe uma **Data inicial**, uma **Data final** ou ambas para
 
 Em **Ordenar por data**, escolha **Mais antigos primeiro** para reler ou exportar as anotações em ordem cronológica. O Markdown segue a ordem exibida, e o backup JSON não muda.
 
+Em **Registros**, marque **Sem referência bíblica** para encontrar anotações que ainda não têm passagem informada. Combine com os outros filtros; o diário e o rascunho não são alterados.
+
 Em **Registros**, use **Limpar todos os filtros** para voltar à lista completa sem mudar o mês no calendário nem o rascunho aberto.
 
 Se nem o JSON compacto couber em 5 MB (UTF-8), o diário oferece partes
