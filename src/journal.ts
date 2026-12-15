@@ -21,7 +21,15 @@ function uniqueThemes(themes: string[]): string[] {
 }
 
 export function cleanThemes(text: string): string[] {
-  return uniqueThemes(text.split(',').map(part => part.trim().slice(0, 40))).slice(0, 12);
+  const themes = text.split(',').map(part => {
+    const trimmed = part.trim();
+    const limited = trimmed.slice(0, 40);
+    // Do not split a surrogate pair when applying the backup length limit.
+    return limited.length < trimmed.length && /[\uD800-\uDBFF]$/.test(limited)
+      ? limited.slice(0, -1).trimEnd()
+      : limited;
+  });
+  return uniqueThemes(themes).slice(0, 12);
 }
 
 export function collectThemes(entries: Entry[]): string[] {
