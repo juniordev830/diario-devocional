@@ -22,7 +22,29 @@ npm run build
 
 ## Exemplo de uso
 
-Crie um registro e use o backup para transferi-lo entre navegadores.
+### Primeiro registro e exportação em uma sessão de teste
+
+Abra o diário em uma janela privativa para não misturar o exemplo com seus
+registros habituais. Use apenas anotações fictícias neste roteiro.
+
+1. Em **Novo registro**, preencha **Título** com `Leitura de João`,
+   **Data** com `2026-12-15`, **Referência bíblica** com `João 15:1–8`,
+   **Temas separados por vírgula** com `Oração, Leitura` e **Anotação**
+   com `Exemplo de leitura`. Clique em **Salvar registro**.
+2. Clique em **Novo registro** e crie outro registro com título `Segunda leitura`, data `2026-12-16`
+   e uma anotação fictícia. Em **Registros**, informe `2026-12-15` tanto
+   em **Data inicial** quanto em **Data final**. Só **Leitura de João**
+   aparece.
+3. Abra **Exportação e backup** e clique em **Exportar resultados em Markdown**. O arquivo
+   `devocional.md` contém só **Leitura de João**. Já **Baixar backup**
+   inclui ambos os registros, pois o filtro não restringe o backup.
+4. Para experimentar a transferência, abra o diário em outro perfil
+   vazio, abra **Exportação e backup**, selecione o arquivo em **Restaurar backup JSON**, confira a
+   prévia e clique em **Confirmar restauração**. Os dois registros
+   estarão disponíveis no novo perfil.
+
+O Markdown é para leitura; o JSON é o arquivo de restauração. Guarde o
+JSON fora do navegador antes de fechar a sessão de teste.
 Em **Registros**, informe uma **Data inicial**, uma **Data final** ou ambas para revisar um período. Os limites são inclusivos e podem ser combinados com busca, tema, dia selecionado no calendário e favoritos. A exportação Markdown usa apenas os resultados exibidos; o backup JSON continua completo.
 
 Em **Ordenar por data**, escolha **Mais antigos primeiro** para reler ou exportar as anotações em ordem cronológica. O Markdown segue a ordem exibida, e o backup JSON não muda.
