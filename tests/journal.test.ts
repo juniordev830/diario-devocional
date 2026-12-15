@@ -114,3 +114,10 @@ test('encontra registros sem referência e combina com favoritos sem alterar a l
   assert.deepEqual(filterEntries(items, 'oração', '', '', true, {}, 'newest', true), [without]);
   assert.equal(items.length, 3);
 });
+
+test('limite de temas não divide um emoji no meio', () => {
+  const letras = 'a'.repeat(38);
+  assert.deepEqual(cleanThemes(letras + '🚲'), [letras + '🚲']);
+  assert.deepEqual(cleanThemes(letras + 'a🚲'), [letras + 'a']);
+  assert.deepEqual(cleanThemes(letras + ' 🚲'), [letras]);
+});
