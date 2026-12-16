@@ -10,7 +10,8 @@ export function addDays(day: string, offset: number): string {
 }
 
 export function monthDays(month: string): string[] {
-  const [year, number] = month.split('-').map(Number);
-  const count = new Date(year, number, 0).getDate();
+  const last = new Date(month + '-01T12:00:00Z');
+  last.setUTCMonth(last.getUTCMonth() + 1, 0);
+  const count = last.getUTCDate();
   return Array.from({ length: count }, (_, index) => month + '-' + String(index + 1).padStart(2, '0'));
 }

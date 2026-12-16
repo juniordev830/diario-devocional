@@ -62,6 +62,9 @@ já existentes. A gravação no navegador depende do espaço disponível: guarde
 as partes e verifique se não há um alerta de armazenamento. Os arquivos JSON
 continuam na versão 1.
 
+No calendário, fevereiro segue as regras de ano bissexto também para anos
+antigos de quatro dígitos: fevereiro de 0004 inclui o dia 29; 0100 não.
+
 ## Limitações
 
 Os dados ficam no armazenamento do navegador e podem ser apagados com os dados do site. A prévia da restauração separa registros inéditos, cópias idênticas e versões divergentes. Só após confirmar, os inéditos entram na lista; as versões locais são mantidas e as divergentes continuam no arquivo de backup. Se outra aba tiver gravado uma versão diferente, uma aba desatualizada não a substitui: mantenha a aba aberta e baixe um backup antes de recarregar. O bloqueio entre abas requer Web Locks (por exemplo, em HTTPS); sem ele o diário ainda compara a versão salva, mas não garante atomicidade em gravações simultâneas.
