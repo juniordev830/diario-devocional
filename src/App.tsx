@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
 import { buildBackupParts, readBackupFile } from './backup-file.ts';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toMarkdown } from './journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toPassagesMarkdown, toMarkdown } from './journal.ts';
 import type { Entry, EntryOrder } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
@@ -147,9 +147,10 @@ export default function App() {
       <details>
         <summary>Exportação e backup</summary>
         <div className="stack">
-          <p className="muted">Os arquivos baixados contêm o texto das anotações. A restauração adiciona somente registros inéditos.</p>
+          <p className="muted">O Markdown completo e o backup contêm anotações. A opção de referências não inclui esse texto. A restauração adiciona somente registros inéditos.</p>
           <div className="row">
             <button disabled={!shown.length} onClick={() => download('devocional.md', toMarkdown(shown), 'text/markdown')}>Exportar resultados em Markdown</button>
+            <button disabled={!shown.some(entry => entry.passage.trim())} onClick={() => download('referencias-devocionais.md', toPassagesMarkdown(shown), 'text/markdown')}>Exportar só referências bíblicas</button>
             <button onClick={prepareBackup}>Baixar backup</button>
           </div>
           {backupParts?.snapshot === entries && <section aria-label="Partes do backup">

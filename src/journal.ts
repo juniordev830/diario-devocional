@@ -131,10 +131,16 @@ export function filterEntries(entries: Entry[], query = '', theme = '', day = ''
     || a.title.localeCompare(b.title, 'pt-BR'));
 }
 
+const escapeMarkdownLine = (input: string) => input.replace(/[\r\n]+/g, ' ').replace(/[\\`*_{}\[\]<>#+!|]/g, '\\$&');
+
 export function toMarkdown(entries: Entry[]) {
-  const heading = (input: string) => input.replace(/[\r\n]+/g, ' ').replace(/[\\`*_{}\[\]<>#+!|]/g, '\\$&');
   return '# Diário devocional\n\n' + entries.map(entry => [
-    '## ' + heading(entry.title), entry.date, entry.passage && '**Passagem:** ' + heading(entry.passage),
-    entry.themes.length && '**Temas:** ' + entry.themes.map(heading).join(', '), entry.body,
+    '## ' + escapeMarkdownLine(entry.title), entry.date, entry.passage && '**Passagem:** ' + escapeMarkdownLine(entry.passage),
+    entry.themes.length && '**Temas:** ' + entry.themes.map(escapeMarkdownLine).join(', '), entry.body,
   ].filter(Boolean).join('\n\n')).join('\n\n---\n\n') + '\n';
+}
+
+export function toPassagesMarkdown(entries: Entry[]): string {
+  const passages = new Set(entries.map(entry => entry.passage.trim()).filter(Boolean));
+  return ['# Referências bíblicas', '', ...[...passages].map(passage => '- ' + escapeMarkdownLine(passage)), ''].join('\n');
 }
