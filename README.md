@@ -47,6 +47,8 @@ O Markdown é para leitura; o JSON é o arquivo de restauração. Guarde o
 JSON fora do navegador antes de fechar a sessão de teste.
 Em **Registros**, informe uma **Data inicial**, uma **Data final** ou ambas para revisar um período. Os limites são inclusivos e podem ser combinados com busca, tema, dia selecionado no calendário e favoritos. A exportação Markdown usa apenas os resultados exibidos; o backup JSON continua completo.
 
+Para compartilhar só as passagens dos resultados visíveis, use **Exportar só referências bíblicas**. O arquivo **referencias-devocionais.md** preserva a ordem da lista, omite referências vazias e repetições idênticas, e não inclui títulos, datas, temas ou anotações. O botão fica desativado quando nenhum resultado tem referência.
+
 Em **Ordenar por data**, escolha **Mais antigos primeiro** para reler ou exportar as anotações em ordem cronológica. O Markdown segue a ordem exibida, e o backup JSON não muda.
 
 Em **Registros**, marque **Sem referência bíblica** para encontrar anotações que ainda não têm passagem informada. Combine com os outros filtros; o diário e o rascunho não são alterados.

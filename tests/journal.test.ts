@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, previewBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toMarkdown } from '../src/journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, mergeBackup, previewBackup, parseBackup, parseStoredEntries, resolveThemeFilter, toPassagesMarkdown, toMarkdown } from '../src/journal.ts';
 
 const entry = { ...blankEntry('2026-11-14'), id: 'estudo-1', title: 'Oração', body: 'Crescer em comunidade.', passage: 'Atos 2', themes: ['Comunhão'], favorite: true };
 const wrap = (entries: unknown[]) => JSON.stringify({ version: 1, entries });
@@ -120,4 +120,15 @@ test('limite de temas não divide um emoji no meio', () => {
   assert.deepEqual(cleanThemes(letras + '🚲'), [letras + '🚲']);
   assert.deepEqual(cleanThemes(letras + 'a🚲'), [letras + 'a']);
   assert.deepEqual(cleanThemes(letras + ' 🚲'), [letras]);
+});
+
+test('exporta somente referências, em ordem e sem anotações ou duplicatas', () => {
+  const base = { ...blankEntry('2026-12-15'), title: 'Título privado', body: 'Nota privada', themes: ['Tema privado'] };
+  const result = toPassagesMarkdown([
+    { ...base, passage: 'Lucas 15:1' },
+    { ...base, passage: '' },
+    { ...base, passage: 'Lucas 15:1' },
+    { ...base, passage: '[João 1:1](exemplo)' },
+  ]);
+  assert.equal(result, '# Referências bíblicas\n\n- Lucas 15:1\n- \\[João 1:1\\](exemplo)\n');
 });
