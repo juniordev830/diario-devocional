@@ -69,34 +69,37 @@ antigos de quatro dígitos: fevereiro de 0004 inclui o dia 29; 0100 não.
 
 Os dados ficam no armazenamento do navegador e podem ser apagados com os dados do site. A prévia da restauração separa registros inéditos, cópias idênticas e versões divergentes. Só após confirmar, os inéditos entram na lista; as versões locais são mantidas e as divergentes continuam no arquivo de backup. Se outra aba tiver gravado uma versão diferente, uma aba desatualizada não a substitui: mantenha a aba aberta e baixe um backup antes de recarregar. O bloqueio entre abas requer Web Locks (por exemplo, em HTTPS); sem ele o diário ainda compara a versão salva, mas não garante atomicidade em gravações simultâneas.
 
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
 ## Arquitetura e fontes
 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. As anotações usam o armazenamento local do navegador.
 
 ```mermaid
 flowchart TD
-    subgraph interface["Interface no navegador"]
-        app("Editor, calendário e consulta<br/>src/App.tsx")
-    end
-    subgraph dominio["Regras do diário"]
-        regras("Filtros, prévia e mesclagem<br/>src/journal.ts")
-        datas("Cálculo do calendário<br/>src/dates.ts")
-    end
-    subgraph persistencia["Persistência local"]
-        hook("Leitura e gravação protegida<br/>src/storage.ts")
-        local("Registros do navegador<br/>localStorage · devocional-v1")
-    end
-    subgraph portabilidade["Arquivos locais"]
-        backup("Leitura e geração de backup JSON<br/>src/backup-file.ts")
-        exportar("Downloads Markdown e JSON<br/>src/download.ts")
-    end
-    app -->|filtra e prepara restauração| regras
-    app -->|calcula dias do mês| datas
-    app -->|salva ajustes e restauração confirmada| hook
-    hook <-->|lê e grava| local
-    app -.->|importa ou cria backup sob pedido| backup
-    app -.->|baixa arquivo sob pedido| exportar
+    subgraph MAPA["Fluxo do projeto"]
+        subgraph interface["Interface no navegador"]
+            app("Editor, calendário e consulta<br/>src/App.tsx")
+        end
+        subgraph dominio["Regras do diário"]
+            regras("Filtros, prévia e mesclagem<br/>src/journal.ts")
+            datas("Cálculo do calendário<br/>src/dates.ts")
+        end
+        subgraph persistencia["Persistência local"]
+            hook("Leitura e gravação protegida<br/>src/storage.ts")
+            local("Registros do navegador<br/>localStorage · devocional-v1")
+        end
+        subgraph portabilidade["Arquivos locais"]
+            backup("Leitura e geração de backup JSON<br/>src/backup-file.ts")
+            exportar("Downloads Markdown e JSON<br/>src/download.ts")
+        end
+        app -->|filtra e prepara restauração| regras
+        app -->|calcula dias do mês| datas
+        app -->|salva ajustes e restauração confirmada| hook
+        hook <-->|lê e grava| local
+        app -.->|importa ou cria backup sob pedido| backup
+        app -.->|baixa arquivo sob pedido| exportar
 
+    end
     classDef azul fill:#DCECFB,stroke:#587B9A,color:#172C42
     classDef verde fill:#DDF2E6,stroke:#498467,color:#193B2C
     classDef pessego fill:#FBE8D7,stroke:#A07146,color:#462D1A
@@ -109,6 +112,7 @@ flowchart TD
     style dominio fill:#EFF8F2,stroke:#498467,color:#193B2C,rx:12,ry:12
     style persistencia fill:#FFF4E8,stroke:#A07146,color:#462D1A,rx:12,ry:12
     style portabilidade fill:#FDF1F5,stroke:#9B6280,color:#43243A,rx:12,ry:12
+    style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642
 ```
 
 No código: [interface](src/App.tsx), [regras](src/journal.ts), [calendário](src/dates.ts),
