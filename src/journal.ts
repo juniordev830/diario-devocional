@@ -42,16 +42,20 @@ export function resolveThemeFilter(themes: string[], selected: string): string {
   return key ? themes.find(theme => normalize(theme) === key) ?? '' : '';
 }
 
-function isEntry(value: unknown): value is Entry {
+// In Unicode regex mode valid surrogate pairs form one code point.
+const validUnicodeText = (value: unknown): value is string =>
+  typeof value === 'string' && !/[\uD800-\uDFFF]/u.test(value);
+
+export function isEntry(value: unknown): value is Entry {
   if (typeof value !== 'object' || value === null) return false;
   const entry = value as Record<string, unknown>;
   return typeof entry.id === 'string' && /^[a-zA-Z0-9_-]{1,75}$/.test(entry.id)
     && typeof entry.date === 'string' && isDate(entry.date)
-    && typeof entry.title === 'string' && entry.title.trim().length > 0 && entry.title.length <= 100
-    && typeof entry.passage === 'string' && entry.passage.length <= 160
-    && typeof entry.body === 'string' && entry.body.trim().length > 0 && entry.body.length <= 15000
+    && validUnicodeText(entry.title) && entry.title.trim().length > 0 && entry.title.length <= 100
+    && validUnicodeText(entry.passage) && entry.passage.length <= 160
+    && validUnicodeText(entry.body) && entry.body.trim().length > 0 && entry.body.length <= 15000
     && typeof entry.favorite === 'boolean' && Array.isArray(entry.themes)
-    && entry.themes.length <= 12 && entry.themes.every(theme => typeof theme === 'string' && theme.trim().length && theme.length <= 40);
+    && entry.themes.length <= 12 && entry.themes.every(theme => validUnicodeText(theme) && theme.trim().length && theme.length <= 40);
 }
 
 export function parseStoredEntries(source: string): Entry[] {

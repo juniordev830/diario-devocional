@@ -9,3 +9,7 @@ Referências gerais de consulta e informação sobre traduções:
 - Open Yale Courses, Novo Testamento: https://oyc.yale.edu/religious-studies/rlst-152
 
 As obras de referência são indicadas para consulta. Textos da SBB não foram incluídos no projeto.
+
+## Avisos do bundle
+
+A construção do Vite incorpora os avisos MIT de React 19.3.1, React DOM 19.3.1 e Scheduler 0.28.0 a partir dos pacotes instalados pelo lockfile, a licença MIT do projeto e o texto SIL OFL 1.1 que acompanha a fonte DM Sans. Os avisos fazem parte dos ZIPs de distribuição. Node, Vite, TypeScript e Playwright são ferramentas de desenvolvimento e não integram o bundle do navegador.
