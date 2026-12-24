@@ -132,3 +132,15 @@ test('exporta somente referências, em ordem e sem anotações ou duplicatas', (
   ]);
   assert.equal(result, '# Referências bíblicas\n\n- Lucas 15:1\n- \\[João 1:1\\](exemplo)\n');
 });
+
+test('backup e armazenamento recusam substitutos Unicode isolados, mesmo escapados em JSON', () => {
+  for (const field of ['title', 'passage', 'body', 'themes'] as const) {
+    for (const broken of ['\uD800', '\uDC00']) {
+      const item = { ...entry, [field]: field === 'themes' ? ['Tema ' + broken] : 'Texto ' + broken };
+      assert.throws(() => parseBackup(wrap([item])), /versão/);
+      assert.throws(() => parseStoredEntries(JSON.stringify([item])), /formato inválido/);
+    }
+  }
+  const valid = { ...entry, title: 'Título 🚲', body: 'Anotação 🚲\nLinha 2', themes: ['Tema 🚲'] };
+  assert.deepEqual(parseBackup(wrap([valid])), [valid]);
+});

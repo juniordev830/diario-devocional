@@ -79,7 +79,7 @@ flowchart TD
         app("Editor, calendário e consulta<br/>src/App.tsx")
     end
     subgraph dominio["Regras do diário"]
-        regras("Filtros, prévia e mesclagem<br/>src/journal.ts")
+        regras("Validação, filtros, prévia e mesclagem<br/>src/journal.ts")
         datas("Cálculo do calendário<br/>src/dates.ts")
     end
     subgraph persistencia["Persistência local"]
@@ -121,3 +121,49 @@ As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do 
 Que validações devem ocorrer antes de sobrescrever um diário local a partir de um backup? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Distribuição local 1.0.0
+
+Escopo: diário pessoal no navegador Chromium em Linux, servido por HTTP
+loopback ou HTTPS, sem conta, sincronização, textos bíblicos incorporados,
+telemetria ou garantia de armazenamento permanente. Não use a distribuição
+via `file://`, pois a persistência e a segurança dependem da origem do site.
+
+Backups e registros com substitutos Unicode isolados são recusados, mesmo
+quando escapados no JSON. O editor também valida os campos antes de gravar.
+Assim, exportar para Markdown não substitui silenciosamente caracteres
+corrompidos por U+FFFD. Arquivos anteriores ilegíveis não são sobrescritos
+automaticamente; mantenha uma cópia antes de restaurar.
+
+A distribuição construída inclui a licença MIT existente, a SIL OFL 1.1 de
+DM Sans e os avisos MIT dos módulos React, React DOM e Scheduler. A fonte
+e os avisos ficam em `dist/`; ferramentas de build ou Chromium não são
+embarcados. As referências bibliográficas são links, não textos redistribuídos.
+
+Para verificar pacotes reproduzíveis e o navegador real:
+
+```bash
+npm ci
+npm test
+npm run build
+npm audit
+npx playwright-core install chromium
+python3 tools/package.py
+```
+
+O verificador cria dois ZIPs fonte idênticos, instala na extração usando
+o cache do npm e reconstrói o site. Compara os arquivos distribuídos com
+o build inicial e verifica dois ZIPs de navegador idênticos, com seus avisos.
+Para conservar os dois arquivos ZIP validados, use
+`python3 tools/package.py --output-dir /tmp/diario-distribuicao`.
+O verificador não sobrescreve um ZIP existente.
+Executa no pacote extraído criação, filtros, exportação só de referências,
+backup/restauração, rejeição de JSON Unicode corrompido e conflito entre
+abas (Web Locks), mais larguras 320, 390, 768 e 1440 px. Usa somente
+anotações fictícias e bloqueia conexões externas no navegador.
+As medianas de três recargas com 10, 100 e 500 registros são medidas no
+ambiente executado, não constituem promessa de latência.
+
+Para reverter, guarde a distribuição anterior e um backup JSON. Sirva-a
+na mesma origem apenas após salvar seus dados e confira os registros.
+Se mudar de origem, importe o JSON; não há migração automática entre origens.
