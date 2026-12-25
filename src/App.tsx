@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { dateKey, monthDays } from './dates.ts';
 import { download } from './download.ts';
 import { buildBackupParts, readBackupFile } from './backup-file.ts';
-import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toPassagesMarkdown, toMarkdown } from './journal.ts';
+import { blankEntry, cleanThemes, collectThemes, filterEntries, isDate, isEntry, isValidDatePeriod, mergeBackup, parseStoredEntries, previewBackup, resolveThemeFilter, toPassagesMarkdown, toMarkdown } from './journal.ts';
 import type { Entry, EntryOrder } from './journal.ts';
 import { useLocalState } from './storage.ts';
 
@@ -70,6 +70,10 @@ export default function App() {
       return;
     }
     const entry = { ...draft, id: draft.id || crypto.randomUUID(), title: draft.title.trim(), themes: cleanThemes(rawThemes) };
+    if (!isEntry(entry)) {
+      setError('Revise os limites dos campos e os caracteres Unicode antes de salvar.');
+      return;
+    }
     setEntries(previous => [...previous.filter(item => item.id !== entry.id), entry]);
     setDraft(entry);
     setMonth(entry.date.slice(0, 7));
